@@ -1,0 +1,25 @@
+name: Lean build
+on:
+  push:
+    branches: [main]
+    paths: ['lean/**', '.github/workflows/lean.yml']
+  pull_request:
+    paths: ['lean/**', '.github/workflows/lean.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
+        with:
+          lake-package-directory: lean
+          use-mathlib-cache: true
+      - name: No sorry or axiom
+        working-directory: lean
+        run: |
+          if grep -rnE '\b(sorry|admit|axiom|native_decide)\b' --include='*.lean' Schanuel Schanuel.lean; then exit 1; fi
